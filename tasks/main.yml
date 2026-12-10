@@ -17,6 +17,10 @@
   ansible.builtin.include_tasks:
     file: keyboard.yml
 
+- name: Configure motd
+  ansible.builtin.include_tasks:
+    file: motd.yml
+
 - name: Configure ssh
   ansible.builtin.import_tasks:
     file: ssh.yml

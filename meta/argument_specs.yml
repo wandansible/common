@@ -60,6 +60,21 @@ argument_specs:
         type: str
         default: ""
 
+      update_motd_files:
+        description: List of update-motd.d configuration files to create
+        type: list
+        elements: dict
+        default: []
+        options:
+          name:
+            description: Name of the update-motd.d configuration file
+            type: str
+            required: true
+          config:
+            description: Contents of the update-motd.d configuration file
+            type: str
+            required: true
+
       apt_conf_files:
         description: List of extra apt.conf.d configuration files to create
         type: list

@@ -392,6 +392,19 @@ Options (= indicates it is required):
                       amd64/i386 architectures
           default: http://archive.ubuntu.com/ubuntu/
           type: str
+
+- update_motd_files  List of update-motd.d configuration files to
+                      create
+          default: []
+          elements: dict
+          type: list
+          options:
+
+          = config  Contents of the update-motd.d configuration file
+            type: str
+
+          = name  Name of the update-motd.d configuration file
+            type: str
 ```
 
 Installation
