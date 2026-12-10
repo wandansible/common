@@ -277,6 +277,11 @@ argument_specs:
         type: str
         default: /etc/modprobe.d/zz-ansible-blacklist.conf
 
+      debian_mirror_fastforward:
+        description: If true, enable debian fast forward apt repo
+        type: bool
+        default: false
+
       debian_mirror_url:
         description: Debian apt mirror URL
         type: str
@@ -286,6 +291,11 @@ argument_specs:
         description: Debian security apt mirror URL
         type: str
         default: http://security.debian.org/debian-security/
+
+      debian_mirror_fastforward_url:
+        description: Debian fast forward apt mirror URL
+        type: str
+        default: https://deb.fastforward.debian.net/debian-fastforward/
 
       debian_mirror_types:
         description: Which types of packages to look for (deb or deb-src) on the debian apt mirror
@@ -316,6 +326,16 @@ argument_specs:
             else "non-free-firmware"
           }}
 
+      debian_mirror_fastforward_suites:
+        description: Suites to use for the debian fast forward apt mirror
+        type: list
+        elements: str
+        default:
+          - "{{ ansible_facts.distribution_release }}-fastforward"
+          - "{{ ansible_facts.distribution_release }}-fastforward-security"
+          - "{{ ansible_facts.distribution_release }}-fastforward-updates"
+          - "{{ ansible_facts.distribution_release }}-fastforward-backports"
+
       debian_mirror_components:
         description: Components to use for the debian apt mirror
         type: list
@@ -329,6 +349,12 @@ argument_specs:
         description: GPG key to use for the debian apt mirror
         type: str
         default: /usr/share/keyrings/debian-archive-keyring.gpg
+
+      debian_mirror_fastforward_gpg_key:
+        description: GPG key to use for the debian fast forward apt mirror
+        type: str
+        default: >-
+          https://deb.fastforward.debian.net/debian-fastforward/project/pgp/fastforward-debian-{{ ansible_facts.distribution_major_version }}-{{ ansible_facts.distribution_release }}-signing-key.pub
 
       ubuntu_mirror_url:
         description: Ubuntu apt mirror URL for systems with amd64/i386 architectures

@@ -1,0 +1,10 @@
+# {{ ansible_managed }}
+
+{% for suite in debian_mirror_fastforward_suites %}
+Package: *
+Pin: release n={{ suite }}
+Pin-Priority: {{ 100 if "backports" in suite else 990 }}
+{% if not loop.last %}
+
+{% endif %}
+{% endfor %}

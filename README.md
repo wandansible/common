@@ -142,6 +142,30 @@ Options (= indicates it is required):
           elements: str
           type: list
 
+- debian_mirror_fastforward  If true, enable debian fast forward apt
+                              repo
+          default: false
+          type: bool
+
+- debian_mirror_fastforward_gpg_key  GPG key to use for the debian
+                                      fast forward apt mirror
+          default: https://deb.fastforward.debian.net/debian-fastforward/project/pgp/fastforward-debian-{{
+            ansible_facts.distribution_major_version }}-{{ ansible_facts.distribution_release
+            }}-signing-key.pub
+          type: str
+
+- debian_mirror_fastforward_suites  Suites to use for the debian fast
+                                     forward apt mirror
+          default: ['{{ ansible_facts.distribution_release }}-fastforward', '{{ ansible_facts.distribution_release
+              }}-fastforward-security', '{{ ansible_facts.distribution_release }}-fastforward-updates',
+            '{{ ansible_facts.distribution_release }}-fastforward-backports']
+          elements: str
+          type: list
+
+- debian_mirror_fastforward_url  Debian fast forward apt mirror URL
+          default: https://deb.fastforward.debian.net/debian-fastforward/
+          type: str
+
 - debian_mirror_gpg_key  GPG key to use for the debian apt mirror
           default: /usr/share/keyrings/debian-archive-keyring.gpg
           type: str
