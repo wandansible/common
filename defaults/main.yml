@@ -14,10 +14,7 @@ update_motd_files: []
 apt_conf_files: []
 apt_preference_files: []
 apt_repos: []
-packages_install: []
-packages_upgrade: []
-packages_remove: []
-packages_purge: []
+apt_packages: []
 
 apt_autoremove_args: ""
 apt_autoremove_time: "never"

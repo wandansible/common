@@ -183,26 +183,27 @@
   loop_control:
     label: "{{ item.name }}"
 
-- name: Install packages
-  ansible.builtin.apt:
-    pkg: "{{ packages_install }}"
-    state: present
+- name: Get apt releases
+  ansible.builtin.shell:
+    cmd: >-
+      set -euo pipefail
+      apt policy | grep -Eo ',n=([^,]+)' | sort | uniq | cut --delimiter '=' --field 2
+  changed_when: false
+  register: _apt_releases
 
-- name: Upgrade packages  # noqa package-latest
+- name: Configure packages
   ansible.builtin.apt:
-    pkg: "{{ packages_upgrade }}"
-    state: latest
-
-- name: Remove packages
-  ansible.builtin.apt:
-    pkg: "{{ packages_remove }}"
-    state: absent
-
-- name: Purge packages
-  ansible.builtin.apt:
-    pkg: "{{ packages_purge }}"
-    purge: true
-    state: absent
+    name: "{{ item.name | default(item) }}"
+    default_release: "{{ item.default_release | default(omit) }}"
+    dpkg_options: "{{ item.dpkg_options | default(omit) }}"
+    only_upgrade: "{{ item.only_upgrade | default(omit) }}"
+    install_recommends: "{{ item.install_recommends | default(false) }}"
+    purge: "{{ item.purge | default(omit) }}"
+    state: "{{ item.state | default('present') }}"
+  when: "'default_release' not in item or item.default_release in _apt_releases.stdout_lines"
+  loop: "{{ apt_packages }}"
+  loop_control:
+    label: "{{ item.name | default(item) }}"
 
 - name: "Enable apt autoremove systemd timer"
   when: apt_autoremove_time != "never"

@@ -73,6 +73,12 @@ Options (= indicates it is required):
           = name  Name of the apt.conf.d configuration file
             type: str
 
+- apt_packages  List of apt packages to install, upgrade or remove,
+                 as string or dict
+          default: null
+          elements: raw
+          type: list
+
 - apt_preference_files  List of extra apt preferences.d configuration
                          files to create
           default: []
@@ -316,26 +322,6 @@ Options (= indicates it is required):
           elements: str
           type: list
 
-- packages_install  List of packages to install
-          default: null
-          elements: str
-          type: list
-
-- packages_purge  List of packages to purge
-          default: null
-          elements: str
-          type: list
-
-- packages_remove  List of packages to remove
-          default: null
-          elements: str
-          type: list
-
-- packages_upgrade  List of packages to upgrade
-          default: null
-          elements: str
-          type: list
-
 - raspbian_mirror_types  Which types of packages to look for (deb or
                           deb-src) on the raspbian apt mirror
           default: [deb]
@@ -486,6 +472,17 @@ Example Playbook
                   url: https://dl.cloudsmith.io/public/wand/libtrace/gpg.4DA49CA206D589FA.key
                   id: 34C301C4F83705A7B73E1A2A4DA49CA206D589FA
                   keyring: /etc/apt/keyrings/wand-libtrace.gpg
+
+            apt_packages:
+              - htop
+              - name: curl
+                install_recommends: true
+              - name: git
+                only_upgrade: true
+                state: latest
+              - name: nano
+                purge: true
+                state: absent
 
             grub_cmdline:
               - "default_hugepagesz=2M hugepagesz=2M hugepages=1024 hugepagesz=1G hugepages=4"

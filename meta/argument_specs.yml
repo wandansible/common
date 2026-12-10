@@ -147,25 +147,10 @@ argument_specs:
               - absent
               - present
 
-      packages_install:
-        description: List of packages to install
+      apt_packages:
+        description: List of apt packages to install, upgrade or remove, as string or dict
         type: list
-        elements: str
-
-      packages_upgrade:
-        description: List of packages to upgrade
-        type: list
-        elements: str
-
-      packages_remove:
-        description: List of packages to remove
-        type: list
-        elements: str
-
-      packages_purge:
-        description: List of packages to purge
-        type: list
-        elements: str
+        elements: raw
 
       apt_autoremove_args:
         description: Extra arguments for apt autoremove
