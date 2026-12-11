@@ -17,15 +17,19 @@
   ansible.builtin.include_tasks:
     file: keyboard.yml
 
-- name: Configure SSH
+- name: Configure motd
+  ansible.builtin.include_tasks:
+    file: motd.yml
+
+- name: Configure ssh
   ansible.builtin.import_tasks:
     file: ssh.yml
 
-- name: Configure DNS
+- name: Configure dns
   ansible.builtin.import_tasks:
     file: dns.yml
 
-- name: Configure APT
+- name: Configure apt
   ansible.builtin.import_tasks:
     file: apt/main.yml
 
@@ -33,12 +37,12 @@
   ansible.builtin.import_tasks:
     file: hardware/main.yml
 
-- name: Include tasks for Ubuntu
+- name: Include tasks for ubuntu
   ansible.builtin.include_tasks:
     file: ubuntu.yml
   when: ansible_facts.lsb.id == "Ubuntu"
 
-- name: Include tasks for Debian
+- name: Include tasks for debian
   ansible.builtin.include_tasks:
     file: debian.yml
   when: ansible_facts.lsb.id == "Debian"

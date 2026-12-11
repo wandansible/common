@@ -32,5 +32,16 @@
               - main
             gpg_key: "https://pkgs.tailscale.com/stable/{{ ansible_facts.distribution | lower }}/{{ ansible_facts.distribution_release }}.asc"
 
+        apt_packages:
+          - htop
+          - name: curl
+            install_recommends: true
+          - name: git
+            only_upgrade: true
+            state: latest
+          - name: nano
+            purge: true
+            state: absent
+
   environment:
     ANSIBLE_UNSAFE_WRITES: "true"

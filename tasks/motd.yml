@@ -1,0 +1,11 @@
+---
+- name: "Configure update-motd.d files"
+  ansible.builtin.template:
+    src: "update-motd.d"
+    dest: "/etc/update-motd.d/{{ item.name }}"
+    owner: root
+    group: root
+    mode: u=rwx,g=rx,o=rx
+  loop: "{{ update_motd_files }}"
+  loop_control:
+    label: "{{ item.name }}"

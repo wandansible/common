@@ -73,6 +73,12 @@ Options (= indicates it is required):
           = name  Name of the apt.conf.d configuration file
             type: str
 
+- apt_packages  List of apt packages to install, upgrade or remove,
+                 as string or dict
+          default: null
+          elements: raw
+          type: list
+
 - apt_preference_files  List of extra apt preferences.d configuration
                          files to create
           default: []
@@ -141,6 +147,30 @@ Options (= indicates it is required):
           default: [main, contrib, '{{ debian_mirror_non_free_component }}']
           elements: str
           type: list
+
+- debian_mirror_fastforward  If true, enable debian fast forward apt
+                              repo
+          default: false
+          type: bool
+
+- debian_mirror_fastforward_gpg_key  GPG key to use for the debian
+                                      fast forward apt mirror
+          default: https://deb.fastforward.debian.net/debian-fastforward/project/pgp/fastforward-debian-{{
+            ansible_facts.distribution_major_version }}-{{ ansible_facts.distribution_release
+            }}-signing-key.pub
+          type: str
+
+- debian_mirror_fastforward_suites  Suites to use for the debian fast
+                                     forward apt mirror
+          default: ['{{ ansible_facts.distribution_release }}-fastforward', '{{ ansible_facts.distribution_release
+              }}-fastforward-security', '{{ ansible_facts.distribution_release }}-fastforward-updates',
+            '{{ ansible_facts.distribution_release }}-fastforward-backports']
+          elements: str
+          type: list
+
+- debian_mirror_fastforward_url  Debian fast forward apt mirror URL
+          default: https://deb.fastforward.debian.net/debian-fastforward/
+          type: str
 
 - debian_mirror_gpg_key  GPG key to use for the debian apt mirror
           default: /usr/share/keyrings/debian-archive-keyring.gpg
@@ -292,26 +322,6 @@ Options (= indicates it is required):
           elements: str
           type: list
 
-- packages_install  List of packages to install
-          default: null
-          elements: str
-          type: list
-
-- packages_purge  List of packages to purge
-          default: null
-          elements: str
-          type: list
-
-- packages_remove  List of packages to remove
-          default: null
-          elements: str
-          type: list
-
-- packages_upgrade  List of packages to upgrade
-          default: null
-          elements: str
-          type: list
-
 - raspbian_mirror_types  Which types of packages to look for (deb or
                           deb-src) on the raspbian apt mirror
           default: [deb]
@@ -392,6 +402,19 @@ Options (= indicates it is required):
                       amd64/i386 architectures
           default: http://archive.ubuntu.com/ubuntu/
           type: str
+
+- update_motd_files  List of update-motd.d configuration files to
+                      create
+          default: []
+          elements: dict
+          type: list
+          options:
+
+          = config  Contents of the update-motd.d configuration file
+            type: str
+
+          = name  Name of the update-motd.d configuration file
+            type: str
 ```
 
 Installation
@@ -449,6 +472,17 @@ Example Playbook
                   url: https://dl.cloudsmith.io/public/wand/libtrace/gpg.4DA49CA206D589FA.key
                   id: 34C301C4F83705A7B73E1A2A4DA49CA206D589FA
                   keyring: /etc/apt/keyrings/wand-libtrace.gpg
+
+            apt_packages:
+              - htop
+              - name: curl
+                install_recommends: true
+              - name: git
+                only_upgrade: true
+                state: latest
+              - name: nano
+                purge: true
+                state: absent
 
             grub_cmdline:
               - "default_hugepagesz=2M hugepagesz=2M hugepages=1024 hugepagesz=1G hugepages=4"

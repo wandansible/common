@@ -29,6 +29,13 @@
   loop_control:
     label: "{{ item.name }}"
 
+- name: Install dependencies
+  ansible.builtin.apt:
+    pkg:
+      - lsb-release
+      - python3-debian
+    state: present
+
 - name: Install https support for apt on older debian
   ansible.builtin.apt:
     pkg:
@@ -107,17 +114,67 @@
       }}
   register: apt_mirror
 
+- name: "Enable backports repo on debian"
+  ansible.builtin.template:
+    src: "apt/sources.list.debian-backports"
+    dest: "/etc/apt/sources.list.d/debian-backports.list"
+    owner: root
+    group: root
+    mode: u=rw,g=r,o=r
+  when:
+    - ansible_facts.lsb.id == "Debian"
+    - not apt_deb822_sources
+  register: _apt_enable_debian_backports
+
+- name: "Enable fast forward repo on debian"
+  when:
+    - ansible_facts.lsb.id == "Debian"
+    - apt_deb822_sources
+    - ansible_facts.distribution_major_version | int > 0
+    - ansible_facts.distribution_major_version is version("13", ">=")
+  block:
+    - name: "Enable fast forward repo on debian"
+      ansible.builtin.deb822_repository:
+        name: "debian-fastforward"
+        types: "{{ debian_mirror_types }}"
+        uris: "{{ debian_mirror_fastforward_url }}"
+        suites: "{{ debian_mirror_fastforward_suites }}"
+        architectures:
+          - amd64
+          - arm64
+          - i386
+        components: >-
+          {{ debian_mirror_components + ["non-free"]
+             if "non-free-firmware" in debian_mirror_components
+             else debian_mirror_components }}
+        signed_by: "{{ debian_mirror_fastforward_gpg_key }}"
+        pdiffs: false
+        state: >-
+          {{ "present" if debian_mirror_fastforward | bool else "absent" }}
+      register: _apt_enable_debian_fastforward
+
+    - name: "Create fast forward apt preferences.d file"
+      ansible.builtin.template:
+        src: "apt/debian-fastforward.preferences"
+        dest: "/etc/apt/preferences.d/debian-fastforward"
+        owner: root
+        group: root
+        mode: u=rw,g=r,o=r
+      when: debian_mirror_fastforward | bool
+
+    - name: "Remove fast forward apt preferences.d file"
+      ansible.builtin.file:
+        path: "/etc/apt/preferences.d/debian-fastforward"
+        state: absent
+      when: not debian_mirror_fastforward | bool
+
 - name: Refresh apt cache when mirror changes  # noqa no-handler
   ansible.builtin.apt:
     update_cache: true
-  when: apt_mirror is changed
-
-- name: Install dependencies
-  ansible.builtin.apt:
-    pkg:
-      - lsb-release
-      - python3-debian
-    state: present
+  when: >-
+    apt_mirror is changed
+    or _apt_enable_debian_backports is changed
+    or _apt_enable_debian_fastforward is changed
 
 - name: Add additional apt repos
   ansible.builtin.include_tasks:
@@ -126,26 +183,27 @@
   loop_control:
     label: "{{ item.name }}"
 
-- name: Install packages
-  ansible.builtin.apt:
-    pkg: "{{ packages_install }}"
-    state: present
+- name: Get apt releases
+  ansible.builtin.shell:
+    cmd: >-
+      set -euo pipefail
+      apt policy | grep -Eo ',n=([^,]+)' | sort | uniq | cut --delimiter '=' --field 2
+  changed_when: false
+  register: _apt_releases
 
-- name: Upgrade packages  # noqa package-latest
+- name: Configure packages
   ansible.builtin.apt:
-    pkg: "{{ packages_upgrade }}"
-    state: latest
-
-- name: Remove packages
-  ansible.builtin.apt:
-    pkg: "{{ packages_remove }}"
-    state: absent
-
-- name: Purge packages
-  ansible.builtin.apt:
-    pkg: "{{ packages_purge }}"
-    purge: true
-    state: absent
+    name: "{{ item.name | default(item) }}"
+    default_release: "{{ item.default_release | default(omit) }}"
+    dpkg_options: "{{ item.dpkg_options | default(omit) }}"
+    only_upgrade: "{{ item.only_upgrade | default(omit) }}"
+    install_recommends: "{{ item.install_recommends | default(false) }}"
+    purge: "{{ item.purge | default(omit) }}"
+    state: "{{ item.state | default('present') }}"
+  when: "'default_release' not in item or item.default_release in _apt_releases.stdout_lines"
+  loop: "{{ apt_packages }}"
+  loop_control:
+    label: "{{ item.name | default(item) }}"
 
 - name: "Enable apt autoremove systemd timer"
   when: apt_autoremove_time != "never"

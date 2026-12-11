@@ -60,6 +60,21 @@ argument_specs:
         type: str
         default: ""
 
+      update_motd_files:
+        description: List of update-motd.d configuration files to create
+        type: list
+        elements: dict
+        default: []
+        options:
+          name:
+            description: Name of the update-motd.d configuration file
+            type: str
+            required: true
+          config:
+            description: Contents of the update-motd.d configuration file
+            type: str
+            required: true
+
       apt_conf_files:
         description: List of extra apt.conf.d configuration files to create
         type: list
@@ -132,25 +147,10 @@ argument_specs:
               - absent
               - present
 
-      packages_install:
-        description: List of packages to install
+      apt_packages:
+        description: List of apt packages to install, upgrade or remove, as string or dict
         type: list
-        elements: str
-
-      packages_upgrade:
-        description: List of packages to upgrade
-        type: list
-        elements: str
-
-      packages_remove:
-        description: List of packages to remove
-        type: list
-        elements: str
-
-      packages_purge:
-        description: List of packages to purge
-        type: list
-        elements: str
+        elements: raw
 
       apt_autoremove_args:
         description: Extra arguments for apt autoremove
@@ -262,6 +262,11 @@ argument_specs:
         type: str
         default: /etc/modprobe.d/zz-ansible-blacklist.conf
 
+      debian_mirror_fastforward:
+        description: If true, enable debian fast forward apt repo
+        type: bool
+        default: false
+
       debian_mirror_url:
         description: Debian apt mirror URL
         type: str
@@ -271,6 +276,11 @@ argument_specs:
         description: Debian security apt mirror URL
         type: str
         default: http://security.debian.org/debian-security/
+
+      debian_mirror_fastforward_url:
+        description: Debian fast forward apt mirror URL
+        type: str
+        default: https://deb.fastforward.debian.net/debian-fastforward/
 
       debian_mirror_types:
         description: Which types of packages to look for (deb or deb-src) on the debian apt mirror
@@ -301,6 +311,16 @@ argument_specs:
             else "non-free-firmware"
           }}
 
+      debian_mirror_fastforward_suites:
+        description: Suites to use for the debian fast forward apt mirror
+        type: list
+        elements: str
+        default:
+          - "{{ ansible_facts.distribution_release }}-fastforward"
+          - "{{ ansible_facts.distribution_release }}-fastforward-security"
+          - "{{ ansible_facts.distribution_release }}-fastforward-updates"
+          - "{{ ansible_facts.distribution_release }}-fastforward-backports"
+
       debian_mirror_components:
         description: Components to use for the debian apt mirror
         type: list
@@ -314,6 +334,12 @@ argument_specs:
         description: GPG key to use for the debian apt mirror
         type: str
         default: /usr/share/keyrings/debian-archive-keyring.gpg
+
+      debian_mirror_fastforward_gpg_key:
+        description: GPG key to use for the debian fast forward apt mirror
+        type: str
+        default: >-
+          https://deb.fastforward.debian.net/debian-fastforward/project/pgp/fastforward-debian-{{ ansible_facts.distribution_major_version }}-{{ ansible_facts.distribution_release }}-signing-key.pub
 
       ubuntu_mirror_url:
         description: Ubuntu apt mirror URL for systems with amd64/i386 architectures
